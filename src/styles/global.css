@@ -1,0 +1,39 @@
+/* Remove if fonts are not used */
+@import '~@fontsource/roboto-mono/300.css';
+@import '~@fontsource/roboto-mono/400.css';
+@import '~@fontsource/roboto/100.css';
+@import '~@fontsource/roboto/300.css';
+@import '~@fontsource/roboto/400.css';
+@import '~@fontsource/roboto/500.css';
+@import '~@fontsource/roboto/700.css';
+@import '~@fontsource/roboto/900.css';
+
+/* Variables */
+:root {
+  --icon-fontSize-sm: 1rem;
+  --icon-fontSize-md: 1.25rem;
+  --icon-fontSize-lg: 1.5rem;
+  --icon-fontSize-xl: 2rem;
+  --color-primary: #224ad6;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main);
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+
+  input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 30px #ffffff inset;
+  }
+
+  .MuiButtonBase-root.MuiButton-contained:hover {
+    background: #2d54de;
+    color: #fff;
+  }
+}

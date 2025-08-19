@@ -1,0 +1,46 @@
+.DateInput_input,
+.DateInput_input::placeholder {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-family: 'Roboto';
+  font-weight: 500;
+  height: 24px;
+}
+
+.DateInput_input__focused {
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.DateRangePickerInput_arrow_svg,
+.DateRangePickerInput_calendarIcon_svg {
+  fill: var(--color-primary);
+}
+
+.CalendarDay__selected_span {
+  background: #56b0ff;
+  color: white;
+  border: 1px solid #56b0ff;
+}
+
+.CalendarDay__selected {
+  background: var(--color-primary);
+  color: white;
+}
+
+.CalendarDay__selected:hover {
+  background: #007fff;
+  color: white;
+}
+
+.CalendarDay__hovered_span:hover,
+.CalendarDay__hovered_span {
+  background: #56b0ff;
+  color: white;
+}
+
+.DateRangePickerInput__withBorder {
+  border: 1px solid #037fff;
+  border-radius: 8px;
+  padding-right: 4px;
+  height: 2.8rem;
+}

@@ -1,0 +1,335 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContactType {
+  OFFER
+  SALES
+  SUPPORT
+  DOWNLOAD
+  CAREER
+  PARTNER
+}
+
+enum NewsletterStatus {
+  ACTIVE
+  REVOKED
+  DELETED
+}
+
+enum BlogType {
+  PRESS
+  NEWS
+  BLOG
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELED
+  FAILED
+  EXPIRED
+  SUBMITTED
+}
+
+enum PaymentStatus {
+  PENDING
+  FAILED
+  COMPLETED
+}
+
+enum PaymentMethod {
+  WIRE_TRANSFER
+  CREDIT_CARD
+}
+
+enum OrderType {
+  EARLY_INVESTMENT
+  SEED_INVESTMENT
+  SERIE_A
+  SERIE_B
+  SERIE_C
+  SERIE_D
+}
+
+enum PartnerStatus {
+  BETA
+  LIVE
+}
+
+enum PartnerType {
+  CLIENT
+  PARTNER
+  INVESTOR_PRO
+  INVESTOR_SOLO
+}
+
+enum EventType {
+  EXHIBITION
+  FORUM
+  VIRTUAL_CONFERENCE
+  IN_PERSON_CONFERENCE
+  WEBINAR
+}
+
+enum Region {
+  AMER
+  APAC
+  EMEA
+}
+
+enum OfferType {
+  INVESTMENT
+  PRE_SALES
+  COLLECT
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  USER
+  CLIENT_OWNER
+}
+
+enum EventStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELED
+  EXPIRED
+}
+
+model Partner {
+  partnerId   String        @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String        @unique
+  phoneNumber String?       @unique
+  companyName String?
+  industry    String?
+  comment     String
+  partnerType PartnerType   @default(PARTNER)
+  created     DateTime      @default(now())
+  updated     DateTime      @updatedAt
+  status      PartnerStatus @default(BETA)
+
+  users User[]
+
+  @@map("partners")
+}
+
+model Contact {
+  contactId   String      @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String      @unique
+  phoneNumber String?     @unique
+  companyName String?
+  industry    String?
+  jobTitle    String?
+  comment     String
+  contactType ContactType
+  created     DateTime    @default(now())
+  updated     DateTime    @updatedAt
+
+  @@map("contacts")
+}
+
+model User {
+  id         String     @id @default(uuid())
+  email      String     @unique
+  name       String?
+  password   String
+  firstName  String
+  lastName   String
+  partnerId  String?
+  partner    Partner?   @relation(fields: [partnerId], references: [partnerId])
+  role       UserRole   @default(USER)
+  profileImg String?
+  created    DateTime   @default(now())
+  updated    DateTime   @updatedAt
+  Event      Event[]
+  Review     Review[]
+  Booking    Booking[]
+  Order      Order[]
+  Payment    Payment[]
+  Feedback   Feedback[]
+
+  @@map("users")
+}
+
+model Category {
+  id     String  @id @default(uuid())
+  name   String  @unique
+  events Event[] @relation("CategoryEvents")
+
+  created DateTime @default(now())
+  updated DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Event {
+  id          String      @id @default(uuid())
+  title       String
+  description String
+  startDate   DateTime
+  endDate     DateTime
+  location    String
+  link        String? // Event Link if virtual or webinar
+  eventType   EventType // Enum reference
+  region      Region // Enum reference for event region
+  image       String
+  status      EventStatus @default(UPCOMING)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+
+  categoryId String
+  category   Category @relation("CategoryEvents", fields: [categoryId], references: [id])
+
+  created DateTime @default(now())
+  updated DateTime @updatedAt
+
+  bookings Booking[] @relation("EventBookings")
+  reviews  Review[]  @relation("EventReviews")
+
+  @@map("events")
+}
+
+model Review {
+  id     String @id @default(uuid())
+  review String
+  rating Float
+
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  eventId String
+  event   Event  @relation("EventReviews", fields: [eventId], references: [id])
+
+  created DateTime @default(now())
+  updated DateTime @updatedAt
+
+  @@map("reviews")
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+  status      BookingStatus @default(PENDING)
+  startDate   DateTime
+  endDate     DateTime
+  seats       Int           @default(1)
+  email       String
+  daysBooked  Int
+  totalAmount Float
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  eventId     String
+  event       Event         @relation("EventBookings", fields: [eventId], references: [id])
+
+  created DateTime @default(now())
+  updated DateTime @updatedAt
+
+  @@map("bookings")
+}
+
+model Offer {
+  name      String    @id
+  offerType OfferType @default(INVESTMENT)
+  minAmount Float
+  currency  String
+  created   DateTime  @default(now())
+  updated   DateTime  @updatedAt
+  Order     Order[]
+
+  @@map("offers")
+}
+
+model Newsletter {
+  email   String           @id @unique
+  status  NewsletterStatus @default(ACTIVE)
+  created DateTime         @default(now())
+  updated DateTime         @updatedAt
+
+  @@map("newsletters")
+}
+
+model Order {
+  orderId       String        @id @default(cuid())
+  offerName     String?   // nullable
+  offer         Offer?        @relation(fields: [offerName], references: [name])
+  orderType     OrderType     @default(EARLY_INVESTMENT) 
+  paymentMethod PaymentMethod @default(CREDIT_CARD)
+  totalAmount   Float
+  currency      String
+  email         String
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  ownerName     String
+  created       DateTime      @default(now())
+  updated       DateTime      @updatedAt
+  status        OrderStatus   @default(PENDING)
+  isEmailSent   Boolean @default(false)
+  Payment       Payment[]
+
+  @@map("orders")
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  amount        Float
+  currency      String
+  paymentId     String @unique
+  paymentMethod PaymentMethod @default(CREDIT_CARD)
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  orderId       String
+  order         Order         @relation(fields: [orderId], references: [orderId])
+  created       DateTime      @default(now())
+  updated       DateTime      @updatedAt
+  status        PaymentStatus @default(PENDING)
+
+  @@map("payments")
+}
+
+model Feedback {
+  id       String @id @default(uuid())
+  feedback String
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+
+  created DateTime @default(now())
+  updated DateTime @updatedAt
+
+  @@map("feedback")
+}
+
+model Blog {
+  id         Int      @id @default(autoincrement())
+  title      String
+  content    String
+  image      String
+  blogType   BlogType
+  isExternal Boolean  @default(false)
+  created    DateTime @default(now())
+  updated    DateTime @updatedAt
+
+  @@map("blogs")
+}
